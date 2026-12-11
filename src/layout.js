@@ -16,7 +16,12 @@ export function normalize(input){
  return {version:1,settings:s,avatars,messages:input.messages.map(m=>({side:m.side==='right'?'right':'left',type:['text','time','image'].includes(m.type)?m.type:'text',text:String(m.text??'').slice(0,3000),image:asset(m.image),highlight:!!m.highlight}))};
 }
 export function wrapText(text,maxWidth,measure){
- const lines=[];for(const paragraph of String(text).split('\n')){let line='';for(const ch of Array.from(paragraph)){if(line&&measure(line+ch)>maxWidth){lines.push(line);line=ch;}else line+=ch;}lines.push(line);}return lines;
+ const lines=[];for(const paragraph of String(text).split('\n')){let line='';for(const ch of Array.from(paragraph)){if(line&&measure(line+ch)>maxWidth){
+ const previous=Array.from(line);let carry='';
+ if(/[，。！？；：、）》」』】％%!?;:,.)]/u.test(ch)&&previous.length>1)carry=previous.pop();
+ if(/[（《「『【(]$/u.test(previous.join(''))&&previous.length>1)carry=previous.pop()+carry;
+ lines.push(previous.join(''));line=carry+ch;
+ }else line+=ch;}lines.push(line);}return lines;
 }
 export function layout(project,measure,imageSizes={}){
  const s=project.settings;let y=s.chrome?110:16;const rows=[];
