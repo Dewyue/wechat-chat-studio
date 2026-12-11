@@ -1,6 +1,7 @@
 import {layout} from './layout.js';
 import {CHAT_FONT_STACK} from './fonts.js';
 import {drawWeuiIcon} from './icons.js';
+import {drawAnnotations} from './annotations.js';
 const round=(c,x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=1.4;c.stroke();}};
 async function load(src){if(!src)return null;return new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src;});}
 export async function render(canvas,project,{fontFamily=CHAT_FONT_STACK}={}){
@@ -21,5 +22,6 @@ export async function render(canvas,project,{fontFamily=CHAT_FONT_STACK}={}){
  const color=row.side==='right'?s.green:'#fff';round(c,row.x,row.y,row.width,row.height,4.5,color);c.fillStyle=color;c.beginPath();const tx=row.side==='left'?row.x:row.x+row.width,dir=row.side==='left'?-1:1;c.moveTo(tx,row.y+13);c.lineTo(tx+dir*5,row.y+18);c.lineTo(tx,row.y+23);c.fill();c.font=font;c.fillStyle='#111';row.lines.forEach((line,i)=>c.fillText(line,row.x+s.paddingX,row.y+s.paddingY+s.lineHeight*(i+.5)));
  if(row.highlight)round(c,row.x-2,row.y-2,row.width+4,row.height+4,5,null,'#ce343b');}
  if(s.chrome){const y=plan.composerTop;c.fillStyle='#f7f7f7';c.fillRect(0,y,s.width,88);round(c,47,y+8,260,38,8,'#fff');c.font=textFont(16);c.fillStyle='#bbb';c.fillText('按住说话 / 输入消息',77,y+28);for(const [x,name] of [[23,'voice'],[331,'sticker'],[370,'add2']])drawWeuiIcon(c,name,x-15,y+13,30,30);}
+ drawAnnotations(c,project,plan,fontFamily);
  c.fillStyle='#666';c.font=textFont(11);c.textAlign='center';c.fillText('情景演绎 · 原创对话示意，非真实学员反馈',s.width/2,plan.height-15);c.textAlign='left';return plan;
 }
