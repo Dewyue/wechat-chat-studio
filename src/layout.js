@@ -13,7 +13,7 @@ export function normalize(input){
  s.title=String(s.title).slice(0,40);s.time=String(s.time).slice(0,10);s.chrome=!!s.chrome;
  const asset=v=>typeof v==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(v)&&v.length<8e6?v:undefined;
  const avatars={left:asset(input.avatars?.left),right:asset(input.avatars?.right)};
- const annotations=Array.isArray(input.annotations)?input.annotations.slice(0,30).map(a=>({type:a.type==='wave'?'wave':'caption',after:Math.floor(clamp(a.after,0,99,0)),text:String(a.text??'').slice(0,36),x:clamp(a.x,12,350,70),offset:clamp(a.offset,0,100,12),size:clamp(a.size,14,28,22),line:Math.floor(clamp(a.line,0,100,0)),start:Math.floor(clamp(a.start,0,100,0)),length:Math.floor(clamp(a.length,1,100,10))})):[];
+ const annotations=Array.isArray(input.annotations)?input.annotations.slice(0,30).map(a=>({type:a.type==='wave'?'wave':'caption',after:Math.floor(clamp(a.after,0,99,0)),text:String(a.text??'').slice(0,36),x:clamp(a.x,12,350,70),offset:clamp(a.offset,-120,100,12),size:clamp(a.size,14,28,22),line:Math.floor(clamp(a.line,0,100,0)),start:Math.floor(clamp(a.start,0,100,0)),length:Math.floor(clamp(a.length,1,100,10))})):[];
  return {version:1,settings:s,avatars,annotations,messages:input.messages.map(m=>({side:m.side==='right'?'right':'left',type:['text','time','image'].includes(m.type)?m.type:'text',text:String(m.text??'').slice(0,3000),image:asset(m.image),highlight:!!m.highlight,spaceAfter:clamp(m.spaceAfter,0,120,0)}))};
 }
 export function wrapText(text,maxWidth,measure){
