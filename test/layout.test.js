@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {normalize,layout,defaults,wrapText} from '../src/layout.js';
+const measure=t=>Array.from(t).length*16;
+test('manual line breaks and unicode survive wrapping',()=>assert.deepEqual(wrapText('甲乙😀\n丙',32,measure),['甲乙','😀','丙']));
+test('mirrored positions preserve avatar and bubble gap',()=>{const p=normalize({settings:defaults,messages:[{side:'left',text:'你好'},{side:'right',text:'你好'}]});const {rows}=layout(p,measure);assert.equal(rows[0].x,defaults.margin+defaults.avatar+defaults.gap);assert.ok(Math.abs(rows[1].x+rows[1].width-(defaults.width-defaults.margin-defaults.avatar-defaults.gap))<.001);});
+test('long messages grow downwards without colliding',()=>{const p=normalize({settings:{canvasMode:'long'},messages:[{text:'长句'.repeat(100)},{text:'下一条'}]});const {rows,height}=layout(p,measure);assert.ok(rows[1].y>=rows[0].y+rows[0].height+defaults.messageGap);assert.ok(height>rows[1].y+rows[1].height);});
+test('imports constrain dimensions and discard remote image URLs',()=>{const p=normalize({settings:{width:99999,scale:99,fontSize:-4},avatars:{left:'https://example.com/avatar.png'},messages:[{type:'image',image:'javascript:alert(1)'}]});assert.equal(p.settings.width,393);assert.equal(p.settings.scale,4);assert.equal(p.settings.fontSize,12);assert.equal(p.avatars.left,undefined);assert.equal(p.messages[0].image,undefined);});
+test('invalid projects and oversized message lists are rejected',()=>{assert.throws(()=>normalize({}));assert.throws(()=>normalize({messages:Array(101).fill({})}));});
+test('tall images retain aspect ratio',()=>{const p=normalize({messages:[{type:'image'}]});const {rows}=layout(p,measure,{0:{width:100,height:1000}});assert.equal(rows[0].height,500);assert.equal(rows[0].width,50);});
+test('phone canvas preserves source ratio at every export scale',()=>{for(const scale of [1,2,3,4]){const p=normalize({settings:{scale},messages:[]});const result=layout(p,measure);assert.equal(result.height,393*2048/941);assert.ok(Math.abs(Math.round(result.height*scale)-(393*scale*2048/941))<=.5);assert.ok(Math.abs(result.composerTop-(1837*393/941))<.001);assert.equal(result.overflow,false);}});
+test('long canvas adapts height, phone canvas reports overflowing content',()=>{const messages=Array.from({length:30},()=>({text:'消息'}));const phone=layout(normalize({messages}),measure);assert.equal(phone.overflow,true);const long=layout(normalize({settings:{canvasMode:'long'},messages}),measure);assert.equal(long.overflow,false);assert.ok(long.height>phone.height);});
+test('one-character bubbles shrink around text',()=>{const {rows}=layout(normalize({messages:[{text:'嗯'}]}),measure);assert.ok(rows[0].width<45);});
