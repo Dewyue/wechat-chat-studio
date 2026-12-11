@@ -49,3 +49,7 @@ npm run check
 - `docs/`：几何测量依据和迭代规划。
 
 不包含用户原始截图、聊天、姓名或品牌授权资产。包含精选 WeUI SVG 及其原始路径数据，来源和许可见 THIRD_PARTY_NOTICES.md。本项目独立实现，微信及WeChat商标归各自权利人。
+
+## 苹方字体
+
+聊天字体优先使用本机 PingFang SC Regular，来源依据为 WeUI Design 的 iOS 字体说明：https://github.com/weui/weui-design 。本项目不分发或上传 Apple 字体文件。编辑器通过 FontFace 的 local() 实际加载苹方，成功后才启用 PNG 导出；缺少字体时明确标注为替代字体预览，项目 JSON 仍可保存。请在有苹方字体的 Apple 设备打开。跨系统字体渲染仍可能存在细微差异，字号和行高尚需进一步校准。
