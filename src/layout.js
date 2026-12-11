@@ -13,8 +13,8 @@ export function normalize(input){
  s.title=String(s.title).slice(0,40);s.time=String(s.time).slice(0,10);s.chrome=!!s.chrome;
  const asset=v=>typeof v==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(v)&&v.length<8e6?v:undefined;
  const avatars={left:asset(input.avatars?.left),right:asset(input.avatars?.right)};
- const annotations=Array.isArray(input.annotations)?input.annotations.slice(0,30).map(a=>({type:a.type==='wave'?'wave':'caption',after:Math.floor(clamp(a.after,0,99,0)),text:String(a.text??'').slice(0,36),x:clamp(a.x,12,350,70),offset:clamp(a.offset,-120,100,12),size:clamp(a.size,14,28,22),line:Math.floor(clamp(a.line,0,100,0)),start:Math.floor(clamp(a.start,0,100,0)),length:Math.floor(clamp(a.length,1,100,10))})):[];
- return {version:1,settings:s,avatars,annotations,messages:input.messages.map(m=>({side:m.side==='right'?'right':'left',type:['text','time','image'].includes(m.type)?m.type:'text',text:String(m.text??'').slice(0,3000),image:asset(m.image),highlight:!!m.highlight,spaceAfter:clamp(m.spaceAfter,0,120,0)}))};
+ const annotations=Array.isArray(input.annotations)?input.annotations.slice(0,30).map(a=>({type:a.type==='wave'?'wave':'caption',after:Math.floor(clamp(a.after,0,99,0)),text:String(a.text??'').slice(0,36),x:clamp(a.x,12,350,70),offset:clamp(a.offset,-120,100,12),size:clamp(a.size,14,34,22),line:Math.floor(clamp(a.line,0,100,0)),start:Math.floor(clamp(a.start,0,100,0)),length:Math.floor(clamp(a.length,1,100,10))})):[];
+ return {version:1,settings:s,avatars,annotations,messages:input.messages.map(m=>({side:m.side==='right'?'right':'left',type:['text','time','image'].includes(m.type)?m.type:'text',text:String(m.text??'').slice(0,3000),image:asset(m.image),highlight:!!m.highlight,spaceAfter:clamp(m.spaceAfter,0,120,0),imageWidth:clamp(m.imageWidth,72,220,220)}))};
 }
 export function wrapText(text,maxWidth,measure){
  const lines=[];for(const paragraph of String(text).split('\n')){let line='';for(const ch of Array.from(paragraph)){if(line&&measure(line+ch)>maxWidth){
@@ -29,7 +29,7 @@ export function layout(project,measure,imageSizes={}){
  for(const [index,m] of project.messages.entries()){
  if(m.type==='time'){rows.push({...m,index,y:y+8,height:35});y+=51;continue;}
  let lines=[],w,h;
- if(m.type==='image'){const z=imageSizes[index]||{width:220,height:180};const factor=Math.min(1,220/z.width,500/z.height);w=z.width*factor;h=z.height*factor;}
+ if(m.type==='image'){const z=imageSizes[index]||{width:220,height:180};const factor=Math.min(1,(m.imageWidth||220)/z.width,500/z.height);w=z.width*factor;h=z.height*factor;}
  else {lines=wrapText(m.text,s.maxBubble-2*s.paddingX,measure);w=Math.max(s.fontSize,...lines.map(measure))+2*s.paddingX;h=Math.max(s.avatar,lines.length*s.lineHeight+2*s.paddingY);}
  const x=m.side==='left'?s.margin+s.avatar+s.gap:s.width-s.margin-s.avatar-s.gap-w;
  rows.push({...m,index,x,y,width:w,height:h,lines,avatarX:m.side==='left'?s.margin:s.width-s.margin-s.avatar});y+=Math.max(h,s.avatar)+s.messageGap+(m.spaceAfter||0);
