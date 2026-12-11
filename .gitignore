@@ -4,3 +4,22 @@ node_modules/
 .env.*
 *.log
 local-projects/
+
+# Personal/proprietary fonts and font archives: keep outside the repository.
+*.[tT][tT][fF]
+*.[oO][tT][fF]
+*.[tT][tT][cC]
+*.[oO][tT][cC]
+*.[wW][oO][fF][fF]
+*.[wW][oO][fF][fF]2
+*.[eE][oO][tT]
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+*.tgz
+*.bz2
+*.xz
+private-fonts/
+local-fonts/

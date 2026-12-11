@@ -6,9 +6,11 @@
   "scripts": {
     "start": "python3 -m http.server 4173 --bind 0.0.0.0",
     "test": "node --test",
-    "check": "node --check src/app.js && node --check src/layout.js && node --check src/render.js && node --check src/icons.js && node --check src/fonts.js"
+    "check": "node --check src/app.js && node --check src/layout.js && node --check src/render.js && node --check src/icons.js && node --check src/fonts.js",
+    "check:assets": "node scripts/check-assets.mjs"
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "description": "微信风格聊天图编辑器，支持 PNG/JSON 导出；图标引用 WeUI Icon，不附带字体文件。"
 }
