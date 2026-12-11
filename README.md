@@ -71,12 +71,13 @@ node scripts/build-preview.mjs /tmp/chat-studio-preview.html
 |---|---|
 | `src/layout.js` | 数据校验、换行和布局计算 |
 | `src/render.js` | Canvas 预览与 PNG 绘制 |
+| `src/annotations.js` | 独立批注与波浪线装饰层绘制 |
 | `src/fonts.js` | 只检测与调用本机字体 |
 | `src/icons.js`、`assets/weui/` | WeUI SVG 与矢量路径 |
 | `src/app.js` | 编辑交互、草稿和项目文件 |
 | `scripts/` | 单文件编辑器构建与资源检查 |
 | `test/` | 自动化检查 |
-| `docs/` | 几何基准与迭代规划 |
+| `docs/` | [全局设计说明](docs/DESIGN.md)、[几何基准](docs/phone-layout.md)与[迭代规划](docs/ROADMAP.md) |
 
 ## 图标来源与许可边界
 
